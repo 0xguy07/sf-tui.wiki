@@ -34,7 +34,7 @@ Fuzzy-search every SObject in the org. See fields, types, required flags, relati
 A real editor pane for anonymous Apex. `ctrl+r` runs it and shows compile or runtime status plus the debug log inline. Execution is write-gated, since anonymous Apex can do anything.
 
 ## Limits
-Every API limit in the org as a colored bar (green, yellow, red), sorted by percent used so the risky ones float to the top. `ctrl+r` refreshes.
+Every API limit in the org as a colored bar (green, yellow, red), sorted by percent used so the risky ones float to the top. `ctrl+r` refreshes. From scripts, `sftui limits --warn N` exits 3 at or above a threshold; see [Scripting and JSON](Scripting-and-JSON).
 
 ## Permissions
 Pick a user and see every object permission they effectively have (R/C/E/D, View All, Modify All), and which permission set or profile grants each one, shown as `R:Profile: Sales  C,E:Sales Ops`. A **System overrides** section appears when any assigned set grants Modify All Data or View All Data. Press `f` for field-level permissions on the selected object. The same report is available from scripts as `sftui perms`; see [Scripting and JSON](Scripting-and-JSON).

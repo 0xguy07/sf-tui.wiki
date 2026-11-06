@@ -15,7 +15,7 @@ New here? Start with **[Getting Started](Getting-Started)**.
 | Understand why production orgs are locked | [Safety and the Write Gate](Safety-and-the-Write-Gate) |
 | Find where data and caches live | [Configuration and Data](Configuration-and-Data) |
 | Fix something that isn't working | [Troubleshooting](Troubleshooting) |
-| Use `why`, `perms` or `compare` in scripts, CI or `jq` | [Scripting and JSON](Scripting-and-JSON) |
+| Use `why`, `perms`, `compare` or `limits` in scripts, CI or `jq` | [Scripting and JSON](Scripting-and-JSON) |
 | Hack on the code | [Architecture](Architecture) and [Contributing](Contributing) |
 
 ## The short pitch

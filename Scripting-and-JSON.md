@@ -1,6 +1,6 @@
 # Scripting and JSON
 
-Three commands run without the TUI, for scripts, CI jobs, `jq` pipelines and AI agents: [`why`](#why), [`perms`](#perms) and [`compare`](#compare). All are read-only and never touch the [write gate](Safety-and-the-Write-Gate).
+Four commands run without the TUI, for scripts, CI jobs, `jq` pipelines and AI agents: [`why`](#why), [`perms`](#perms), [`compare`](#compare) and [`limits`](#limits). All are read-only and never touch the [write gate](Safety-and-the-Write-Gate).
 
 ## why
 
@@ -255,4 +255,58 @@ Gate on drift without the text output:
 
 ```
 sftui compare uat prod --fields --custom-only --format json | jq -e '.different | not' > /dev/null
+```
+
+## limits
+
+`sftui limits` prints every API limit with its usage, highest first, and can fail when any limit is at or above a threshold. The same parser drives the Limits tab.
+
+### Synopsis
+
+```
+sftui limits [--org <alias|username>] [--warn <percent>] [--format text|json] [--timeout <d>]
+```
+
+| Flag | Meaning |
+|---|---|
+| `--org`, `-o` | Org to query. Default: the `sf` default target org |
+| `--warn N` | Whole number 1–100. Exit `3` when any limit's `pct` ≥ N |
+| `--format` | `text` (default) or `json` |
+
+Without `--warn` the command exits 0 on success. Exit codes 1 and 2 are as for the other commands.
+
+A cron line:
+
+```
+sftui limits --org prod --warn 80 || notify "Salesforce limits"
+```
+
+### JSON field reference
+
+| Field | Type | Meaning |
+|---|---|---|
+| `org` | string | The org queried |
+| `limits` | LimitUsage[] | `name`, `max`, `remaining`, `used`, `pct` (0–100, one decimal). Sorted by `pct` descending, then name. `used` clamps to 0 when Salesforce reports `remaining > max`; `max 0` gives `pct 0` |
+| `warn` | int | The `--warn` threshold; absent when not given |
+| `breached` | string[] | Names with `pct` ≥ `warn`; `[]` otherwise |
+
+### Examples
+
+Limits at or above 80 %:
+
+```
+sftui limits --org prod --format json \
+  | jq -r '.limits[] | select(.pct >= 80) | "\(.name) \(.pct)%"'
+```
+
+How many limits breached the threshold:
+
+```
+sftui limits --org prod --warn 90 --format json | jq '.breached | length'
+```
+
+The single most-used limit:
+
+```
+sftui limits --org prod --format json | jq -r '.limits[0].name'
 ```
