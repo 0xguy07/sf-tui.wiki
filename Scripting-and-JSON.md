@@ -297,7 +297,7 @@ sftui limits [--org <alias|username>] [--warn <percent>] [--format text|json] [-
 | `--warn N` | Whole number 1–100. Exit `3` when any limit's `pct` ≥ N |
 | `--format` | `text` (default) or `json` |
 
-Without `--warn` the command exits 0 on success. Exit codes 1 and 2 are as for the other commands.
+Without `--warn` the command exits 0 on success. Exit codes 1 and 2 are as for the other commands. Soft limits in overage (`remaining` below zero) show above 100 % and breach any threshold.
 
 A cron line:
 
@@ -312,7 +312,8 @@ sftui limits --org prod --warn 80 || notify "Salesforce limits"
 | `org` | string | The org queried |
 | `limits` | LimitUsage[] | `name`, `max`, `remaining`, `used`, `pct` (0–100, one decimal). Sorted by `pct` descending, then name. `used` clamps to 0 when Salesforce reports `remaining > max`; `max 0` gives `pct 0` |
 | `warn` | int | The `--warn` threshold; absent when not given |
-| `breached` | string[] | Names with `pct` ≥ `warn`; `[]` otherwise |
+| `breached` | string[] | Names with `pct` ≥ `warn`, compared on the displayed one-decimal `pct` (89.96 % rounds to 90.0 and breaches `--warn 90`); `[]` otherwise |
+| `errors` | [] | Always empty for `limits` (one call, no partial results); present so every command shares the same top-level shape |
 
 ### Examples
 
