@@ -142,7 +142,7 @@ sftui perms <userA> --diff <userB> [--org] [--object X] [--format text|json]
 
 Both users resolve with the rules above; naming the same user on both sides (even via different identifiers) exits 2. The output lists assignments only on one side, Modify/View All Data overrides that differ, and one row per (object, permission) — or (field, permission) with `--object` — where the users differ in grant or in the sources granting it. `sameGrant: true` marks rows where both have the permission from different sources. Identical users produce no rows and `different: false`. No exit-code gate.
 
-JSON (`PermissionsDiff`): `a`, `b` (users); `assignments {onlyA, onlyB}` (source labels); `overrides [{name, a, b}]`; `objects` and `fields` as `[{name, perm, a, b, sameGrant}]` sorted by name then permission order; `object`; `different`; `errors` with sections prefixed `a:` / `b:`.
+JSON (`PermissionsDiff`): `a`, `b` (users); `assignments {onlyA, onlyB}` (source labels, compared by permission set Id); `overrides [{name, a, b, sameGrant}]`; `objects` and `fields` as `[{name, perm, a, b, sameGrant}]` sorted by name then permission order, with every source list sorted; `object`; `notCompared` (sections skipped because one side failed to load them — a failure on one side invalidates that section rather than reading as "B lacks X"); `different`; `errors` with sections prefixed `a:` / `b:`.
 
 Permissions B is missing:
 
