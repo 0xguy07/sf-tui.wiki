@@ -204,11 +204,11 @@ sftui compare <orgA> <orgB> [--object <SObject> | --fields [--custom-only]] [--e
 | `--refresh` | Bypass the 24-hour sobject-list and describe caches |
 | `--format` | `text` (default) or `json` |
 
-Both orgs are required and must differ; "only in A" means present in the first org only. Without `--object` or `--fields` the compare is object-level only: one `sf sobject list` per org, so it finishes in a second or two. Field-level diffs cost one `sf sobject describe` per object per org (~1–2 s each, cached for 24 hours), so use `--custom-only` for whole-org CI checks.
+Both orgs are required and must differ; "only in A" means present in the first org only. `--object` is matched case-insensitively; a name present in neither org exits 1, as does an object whose describe failed on a side so nothing could be compared. Without `--object` or `--fields` the compare is object-level only: one `sf sobject list` per org, so it finishes in a second or two. Field-level diffs cost one `sf sobject describe` per object per org (~1–2 s each, cached for 24 hours), so use `--custom-only` for whole-org CI checks.
 
 ### Exit codes
 
-Same as the other commands, plus `3`: differences were found and `--exit-code` was given. A describe that fails on one side is a partial result (section error, warning on stderr, that object skipped) and does not count as drift.
+Same as the other commands, plus `3`: differences were found and `--exit-code` was given. Under `--fields`, a describe that fails on one side is a partial result (section error, warning on stderr, that object skipped) and does not count as drift. `--exit-code` gates on one-sided objects of any kind plus field changes in the compared objects; `--custom-only` narrows the field-level pass, not the gate.
 
 A CI step:
 
@@ -226,6 +226,8 @@ Top level (`SchemaDiff`):
 |---|---|---|
 | `a`, `b` | object | `org`, `sobjects` (count), `cached` (served from the on-disk cache) |
 | `objects` | ObjectState[] | `name`, `custom`, `state` ∈ `only-a`, `only-b`, `both`; sorted by name |
+| `fieldLevel` | bool | A field-level pass ran (`--object` or `--fields`) |
+| `object` | string | The canonical `--object` name; absent otherwise |
 | `fields` | ObjectFieldDiff[] | One per object compared at field level; empty otherwise |
 | `summary` | object | `onlyA`, `onlyB`, `both`, `objectsCompared`, `objectsChanged` |
 | `different` | bool | Any one-sided object, or any field-level difference |
