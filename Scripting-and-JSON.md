@@ -1,6 +1,6 @@
 # Scripting and JSON
 
-Two commands run without the TUI, for scripts, CI jobs, `jq` pipelines and AI agents: [`why`](#why) and [`perms`](#perms). Both are read-only and never touch the [write gate](Safety-and-the-Write-Gate).
+Three commands run without the TUI, for scripts, CI jobs, `jq` pipelines and AI agents: [`why`](#why), [`perms`](#perms) and [`compare`](#compare). All are read-only and never touch the [write gate](Safety-and-the-Write-Gate).
 
 ## why
 
@@ -183,4 +183,74 @@ Field-level view for one object, as text:
 
 ```
 sftui perms alex@acme.example --object Account
+```
+
+## compare
+
+`sftui compare` answers "did these two orgs drift?" The same diff code drives the Compare tab.
+
+### Synopsis
+
+```
+sftui compare <orgA> <orgB> [--object <SObject> | --fields [--custom-only]] [--exit-code] [--refresh] [--format text|json]
+```
+
+| Flag | Meaning |
+|---|---|
+| `--object X` | Field-level diff for one object. Mutually exclusive with `--fields` |
+| `--fields` | Field-level diff for every object present on both sides (4 concurrent describes) |
+| `--custom-only` | With `--fields`: only custom objects (`__c`, `__mdt`, `__e`, `__x`, `__b`, …) |
+| `--exit-code` | Exit `3` when `different` is true |
+| `--refresh` | Bypass the 24-hour sobject-list and describe caches |
+| `--format` | `text` (default) or `json` |
+
+Both orgs are required and must differ; "only in A" means present in the first org only. Without `--object` or `--fields` the compare is object-level only: one `sf sobject list` per org, so it finishes in a second or two. Field-level diffs cost one `sf sobject describe` per object per org (~1–2 s each, cached for 24 hours), so use `--custom-only` for whole-org CI checks.
+
+### Exit codes
+
+Same as the other commands, plus `3`: differences were found and `--exit-code` was given. A describe that fails on one side is a partial result (section error, warning on stderr, that object skipped) and does not count as drift.
+
+A CI step:
+
+```yaml
+- run: sftui compare uat prod --fields --custom-only --exit-code
+```
+
+**Scope:** objects and their fields (type, length, required, updateable, createable, custom, formula, references, active picklist values). Validation rules, flows, permission sets, layouts and record types are not compared.
+
+### JSON field reference
+
+Top level (`SchemaDiff`):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `a`, `b` | object | `org`, `sobjects` (count), `cached` (served from the on-disk cache) |
+| `objects` | ObjectState[] | `name`, `custom`, `state` ∈ `only-a`, `only-b`, `both`; sorted by name |
+| `fields` | ObjectFieldDiff[] | One per object compared at field level; empty otherwise |
+| `summary` | object | `onlyA`, `onlyB`, `both`, `objectsCompared`, `objectsChanged` |
+| `different` | bool | Any one-sided object, or any field-level difference |
+| `errors` | {section, message}[] | `describe-a:<X>` / `describe-b:<X>` when a side could not be described or the object is absent there |
+
+`ObjectFieldDiff`: `sobject`; `onlyA`, `onlyB` (each `{name, type}` where `type` is the compact label, e.g. `string(80) [custom]`); `changed` (`{name, attrs}` with lines like `length: 80 → 255`, `picklist values differ`); `same` (count of identical fields); `different`.
+
+### Examples
+
+Objects that exist only in the second org:
+
+```
+sftui compare uat prod --format json \
+  | jq -r '.objects[] | select(.state=="only-b") | .name'
+```
+
+What changed on one object:
+
+```
+sftui compare uat prod --object Widget__c --format json \
+  | jq -r '.fields[] | select(.sobject=="Widget__c") | .changed[] | "\(.name): \(.attrs|join("; "))"'
+```
+
+Gate on drift without the text output:
+
+```
+sftui compare uat prod --fields --custom-only --format json | jq -e '.different | not' > /dev/null
 ```

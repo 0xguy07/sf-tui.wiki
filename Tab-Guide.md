@@ -46,7 +46,7 @@ List test classes, multi-select with `space`, run with `ctrl+r`. You get pass/fa
 Deploy preview for the current project: what would deploy, delete, or conflict. `ctrl+r` runs a dry-run. `ctrl+d` runs a real deploy, which asks for confirmation first and is write-gated.
 
 ## Compare
-Schema diff between two orgs. Pick org A and press `ctrl+r`, then pick org B and press `ctrl+r` again. The result is an sobject-level diff. Press `enter` on a row to drill into a field-by-field comparison: only in A, only in B, and changed, with the attribute that moved (type, length, required, formula, picklist values). `c` clears.
+Schema diff between two orgs. Pick org A and press `ctrl+r`, then pick org B and press `ctrl+r` again. The result is an sobject-level diff. Press `enter` on a row to drill into a field-by-field comparison: only in A, only in B, and changed, with the attribute that moved (type, length, required, formula, picklist values). A side loaded from the 24-hour cache is marked `(cached)`. `c` clears. The same diff is available from scripts as `sftui compare`; see [Scripting and JSON](Scripting-and-JSON).
 
 ## Why
 Enter a record Id and press `ctrl+r`. You get:

@@ -15,7 +15,7 @@ New here? Start with **[Getting Started](Getting-Started)**.
 | Understand why production orgs are locked | [Safety and the Write Gate](Safety-and-the-Write-Gate) |
 | Find where data and caches live | [Configuration and Data](Configuration-and-Data) |
 | Fix something that isn't working | [Troubleshooting](Troubleshooting) |
-| Use `why` or `perms` in scripts, CI or `jq` | [Scripting and JSON](Scripting-and-JSON) |
+| Use `why`, `perms` or `compare` in scripts, CI or `jq` | [Scripting and JSON](Scripting-and-JSON) |
 | Hack on the code | [Architecture](Architecture) and [Contributing](Contributing) |
 
 ## The short pitch
@@ -23,7 +23,7 @@ New here? Start with **[Getting Started](Getting-Started)**.
 - **SOQL with live autocomplete**, backed by a describe cache that persists to disk.
 - **Permission Explorer**: what can this user do, and which perm set grants each permission? Flags Modify/View All Data overrides.
 - **Why tab**: why did this record change? Field history plus every automation on the object, in order of execution.
-- **Org Compare**: schema diff between two orgs, down to the field attribute.
+- **Org Compare**: schema diff between two orgs, down to the field attribute; `sftui compare --exit-code` makes it a CI gate.
 - **Apex scratchpad, log tail and inspector, test runner with coverage, limits dashboard, deploy preview.**
 - **Safe by default**: production orgs are locked against writes until you deliberately unlock them.
 
