@@ -37,7 +37,7 @@ A real editor pane for anonymous Apex. `ctrl+r` runs it and shows compile or run
 Every API limit in the org as a colored bar (green, yellow, red), sorted by percent used so the risky ones float to the top. `ctrl+r` refreshes.
 
 ## Permissions
-Pick a user and see every object permission they effectively have (R/C/E/D, View All, Modify All), and which permission set or profile grants each one. Press `f` for field-level permissions on the selected object.
+Pick a user and see every object permission they effectively have (R/C/E/D, View All, Modify All), and which permission set or profile grants each one, shown as `R:Profile: Sales  C,E:Sales Ops`. A **System overrides** section appears when any assigned set grants Modify All Data or View All Data. Press `f` for field-level permissions on the selected object. The same report is available from scripts as `sftui perms`; see [Scripting and JSON](Scripting-and-JSON).
 
 ## Tests
 List test classes, multi-select with `space`, run with `ctrl+r`. You get pass/fail and per-class line coverage, with coverage under 75% in red. The result lists the uncovered line numbers for each class.
