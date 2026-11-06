@@ -134,6 +134,30 @@ Output rules and exit codes are the same as `why`. Runtime errors from the `sf` 
 
 **Scope:** object and field permissions only. Sharing rules, roles, record ownership and other record-level access are not evaluated. The text output says so in its last line.
 
+### Comparing two users
+
+```
+sftui perms <userA> --diff <userB> [--org] [--object X] [--format text|json]
+```
+
+Both users resolve with the rules above; naming the same user on both sides (even via different identifiers) exits 2. The output lists assignments only on one side, Modify/View All Data overrides that differ, and one row per (object, permission) — or (field, permission) with `--object` — where the users differ in grant or in the sources granting it. `sameGrant: true` marks rows where both have the permission from different sources. Identical users produce no rows and `different: false`. No exit-code gate.
+
+JSON (`PermissionsDiff`): `a`, `b` (users); `assignments {onlyA, onlyB}` (source labels); `overrides [{name, a, b}]`; `objects` and `fields` as `[{name, perm, a, b, sameGrant}]` sorted by name then permission order; `object`; `different`; `errors` with sections prefixed `a:` / `b:`.
+
+Permissions B is missing:
+
+```
+sftui perms alex@acme.example --diff bob@acme.example --format json \
+  | jq -r '.objects[] | select(.b|length==0) | "\(.name) \(.perm)"'
+```
+
+Same access, different reason:
+
+```
+sftui perms alex@acme.example --diff bob@acme.example --format json \
+  | jq -r '.objects[] | select(.sameGrant) | "\(.name) \(.perm): A \(.a|join("+")) / B \(.b|join("+"))"'
+```
+
 ### JSON field reference
 
 Top level (`PermissionsReport`):
