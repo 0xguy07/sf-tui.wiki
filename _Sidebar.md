@@ -8,6 +8,7 @@
 - [Safety and the Write Gate](Safety-and-the-Write-Gate)
 - [Configuration and Data](Configuration-and-Data)
 - [Troubleshooting](Troubleshooting)
+- [Scripting and JSON](Scripting-and-JSON)
 
 **Development**
 
