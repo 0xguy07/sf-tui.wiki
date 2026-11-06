@@ -130,7 +130,7 @@ sftui perms <user> [--org <alias|username>] [--object <SObject>] [--format text|
 
 Inactive users are included. No match exits 2. Several name matches exit 2 and list each candidate as `Name  Username  Id` so you can rerun with the username.
 
-Output rules and exit codes are the same as `why`. Failure to load object or field permissions is a partial result: the rest of the report is printed, the failure is listed in `errors`, a warning goes to stderr, and the exit code is 0. Failure to load the assignments is exit 1.
+Output rules and exit codes are the same as `why`. Runtime errors from the `sf` CLI are surfaced with their name, for example `perms: INVALID_FIELD: …` or `perms: NamedOrgNotFound: …`. Failure to load object or field permissions is a partial result: the rest of the report is printed, the failure is listed in `errors`, a warning goes to stderr, and the exit code is 0. Failure to load the assignments is exit 1.
 
 **Scope:** object and field permissions only. Sharing rules, roles, record ownership and other record-level access are not evaluated. The text output says so in its last line.
 
@@ -144,8 +144,8 @@ Top level (`PermissionsReport`):
 | `assignments` | Assignment[] | Every permission set assigned to the user, including the profile-owned one |
 | `overrides` | object | `modifyAllData` and `viewAllData`: source labels granting those system permissions. Reported, not applied to `objects` |
 | `objects` | ObjectPerm[] | One per object with any permission row, sorted by name |
-| `object` | string | The `--object` value; absent otherwise |
-| `fields` | FieldPerm[] | Only with `--object` |
+| `object` | string | The `--object` value; absent when not given |
+| `fields` | FieldPerm[] | Always an array; populated only with `--object`, empty otherwise |
 | `errors` | {section, message}[] | `objects` or `fields` when that query failed |
 
 `Assignment`: `permSetId`, `label`, `isProfile`, `profileName`, `groupLabel` (the permission set group it came through, if any).
